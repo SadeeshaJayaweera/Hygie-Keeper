@@ -25,12 +25,10 @@ jobs:
         run: dotnet build src/Hygie.App/Hygie.App.csproj -c Release --nologo -warnaserror
       - name: Capturer les pages principales
         shell: pwsh
-        env:
-          HYGIE_DONNEES: ${{ runner.temp }}\hygie-demo
         run: |
           $sortie = Join-Path $env:RUNNER_TEMP 'captures'
           $exe = Join-Path $PWD 'src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe'
-          $p = Start-Process $exe -ArgumentList '--captures', "`"$sortie`"", '--demo', '--langue', 'en', '--pages', '"Accueil,Supervision,Mises à jour"' -PassThru -Wait
+          $p = Start-Process $exe -ArgumentList '--captures', "`"$sortie`"", '--langue', 'en', '--pages', '"Accueil,Supervision,Mises à jour"', '--attente', '3' -PassThru -Wait
           Write-Host "Exit code: $($p.ExitCode)"
           Get-ChildItem $sortie | Format-Table Name, Length
           if (Test-Path "$sortie\rapport.txt") { Get-Content "$sortie\rapport.txt" }
